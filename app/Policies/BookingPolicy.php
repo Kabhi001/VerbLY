@@ -23,6 +23,6 @@ class BookingPolicy
     public function cancel(User $user, Booking $booking)
     {
         return ($user->id === $booking->student_id || $user->id === $booking->tutor_id) 
-            && in_array($booking->status, ['pending', 'confirmed']);
+            && in_array($booking->status, ['pending', 'approved']);
     }
 } 

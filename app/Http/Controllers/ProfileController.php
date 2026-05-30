@@ -20,10 +20,13 @@ class ProfileController extends Controller
         $user = Auth::user();
         
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z\s]+$/'],
             'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
-            'phone' => 'nullable|string|max:20',
+            'phone' => ['nullable', 'string', 'regex:/^[0-9]{10}$/'],
             'bio' => 'nullable|string|max:1000',
+        ], [
+            'name.regex' => 'The name must only contain letters and spaces.',
+            'phone.regex' => 'The phone number must be exactly 10 digits.',
         ]);
 
         $user->update($validated);

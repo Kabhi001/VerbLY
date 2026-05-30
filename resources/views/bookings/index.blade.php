@@ -31,7 +31,7 @@
                                         </div>
                                         <div class="flex items-center space-x-2">
                                             <span class="px-3 py-1 text-sm rounded-full 
-                                                @if($booking->status === 'confirmed') bg-green-100 text-green-800
+                                                @if($booking->status === 'approved') bg-green-100 text-green-800
                                                 @elseif($booking->status === 'pending') bg-yellow-100 text-yellow-800
                                                 @elseif($booking->status === 'cancelled') bg-red-100 text-red-800
                                                 @else bg-gray-100 text-gray-800 @endif">
@@ -58,11 +58,11 @@
                                                 <form action="{{ route('bookings.confirm', $booking) }}" method="POST">
                                                     @csrf
                                                     <button type="submit" class="inline-flex items-center px-3 py-1 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
-                                                        Confirm
+                                                        Approve
                                                     </button>
                                                 </form>
                                             @endif
-                                            @if(in_array($booking->status, ['pending', 'confirmed']))
+                                            @if(in_array($booking->status, ['pending', 'approved']))
                                                 <form action="{{ route('bookings.cancel', $booking) }}" method="POST">
                                                     @csrf
                                                     <button type="submit" class="inline-flex items-center px-3 py-1 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">

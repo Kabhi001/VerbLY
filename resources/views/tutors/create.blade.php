@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>Become a Tutor - {{ config('app.name', 'TuteX') }}</title>
+    <title>Become a Tutor - {{ config('app.name', 'VerbLY') }}</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -22,7 +22,7 @@
                 <div class="flex justify-between h-16">
                     <div class="flex">
                         <div class="flex-shrink-0 flex items-center">
-                            <a href="/" class="text-2xl font-bold text-blue-600">TuteX</a>
+                            <a href="/" class="text-2xl font-bold text-blue-600">VerbLY</a>
                         </div>
                         <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
                             <a href="/" class="nav-link">Home</a>
@@ -134,7 +134,6 @@
                                             <label for="education" class="block text-sm font-medium text-gray-700">Education</label>
                                             <p class="mt-1 text-sm text-gray-500">Please list your educational qualifications (e.g., degrees, certifications)</p>
                                             <textarea name="education" id="education" rows="3" required 
-                                                placeholder="Example:&#10;Bachelor's Degree in Mathematics, University of XYZ&#10;Teaching Certification, ABC Institute"
                                                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">{{ old('education') }}</textarea>
                                             @error('education')
                                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -144,7 +143,6 @@
                                             <label for="experience" class="block text-sm font-medium text-gray-700">Teaching Experience</label>
                                             <p class="mt-1 text-sm text-gray-500">Please describe your teaching experience</p>
                                             <textarea name="experience" id="experience" rows="3" required 
-                                                placeholder="Example:&#10;5 years of teaching high school mathematics&#10;Private tutoring experience with students of various ages"
                                                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">{{ old('experience') }}</textarea>
                                             @error('experience')
                                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -155,8 +153,29 @@
 
                                 <!-- Subjects -->
                                 <div>
-                                    <h3 class="text-lg font-medium text-gray-900 mb-4">Subjects</h3>
-                                    <div class="grid grid-cols-2 gap-4">
+                                    <h3 class="text-lg font-medium text-gray-900 mb-4">Subjects & Rate</h3>
+                                    
+                                    <!-- Hourly Rate -->
+                                    <div class="mb-6">
+                                        <label for="hourly_rate" class="block text-sm font-medium text-gray-700">Hourly Rate ($)</label>
+                                        <p class="mt-1 text-sm text-gray-500">Set your hourly rate so students can book according to their budget</p>
+                                        <div class="mt-1 relative rounded-md shadow-sm">
+                                            <input type="number" name="hourly_rate" id="hourly_rate" step="0.01" min="1" 
+                                                value="{{ old('hourly_rate', '25.00') }}" required
+                                                class="pr-16 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                                <span class="text-gray-500 sm:text-sm">$/hour</span>
+                                            </div>
+                                        </div>
+                                        @error('hourly_rate')
+                                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Subjects -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-3">Select Subjects You Can Teach</label>
+                                        <div class="grid grid-cols-2 gap-4">
                                         @foreach(['Mathematics', 'Physics', 'Computer Science', 'English', 'Chemistry', 'Economics', 'Biology', 'History'] as $subject)
                                         <div class="flex items-center">
                                             <input type="checkbox" name="subjects[]" value="{{ $subject }}" id="subject_{{ strtolower($subject) }}" 
@@ -169,6 +188,7 @@
                                     @error('subjects')
                                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                                     @enderror
+                                    </div>
                                 </div>
 
                                 <div class="mt-8">
@@ -180,7 +200,7 @@
                                 <div class="mt-6 text-center">
                                     <p class="text-sm text-gray-600">
                                         Already a tutor? 
-                                        <a href="{{ route('tutor.login') }}" class="font-medium text-blue-600 hover:text-blue-500">
+                                        <a href="{{ route('login') }}" class="font-medium text-blue-600 hover:text-blue-500">
                                             Login to your tutor dashboard
                                         </a>
                                     </p>
@@ -210,7 +230,7 @@
                     </div>
                 </nav>
                 <p class="mt-8 text-center text-base text-gray-400">
-                    &copy; {{ date('Y') }} TuteX. All rights reserved.
+                    &copy; {{ date('Y') }} VerbLY. All rights reserved.
                 </p>
             </div>
         </footer>

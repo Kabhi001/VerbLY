@@ -17,14 +17,7 @@
                                 <div class="ml-4">
                                     <h3 class="text-2xl font-bold text-gray-900">{{ $tutor->name }}</h3>
                                     <div class="flex items-center mt-1">
-                                        <div class="flex items-center">
-                                            @for($i = 1; $i <= 5; $i++)
-                                                <svg class="h-5 w-5 {{ $i <= $averageRating ? 'text-yellow-400' : 'text-gray-300' }}" fill="currentColor" viewBox="0 0 20 20">
-                                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                                                </svg>
-                                            @endfor
-                                        </div>
-                                        <span class="ml-2 text-sm text-gray-600">({{ $totalReviews }} reviews)</span>
+                                        <span class="text-sm text-gray-600">({{ $totalReviews }} {{ $totalReviews == 1 ? 'review' : 'reviews' }})</span>
                                     </div>
                                 </div>
                             </div>
@@ -48,24 +41,17 @@
                             <div class="mb-6">
                                 <h4 class="text-lg font-semibold text-gray-900 mb-2">Recent Reviews</h4>
                                 @if($recentReviews->count() > 0)
-                                    <div class="space-y-4">
+                                    <div class="space-y-4" id="reviews-container">
                                         @foreach($recentReviews as $review)
-                                            <div class="border rounded-lg p-4">
-                                                <div class="flex items-center justify-between">
-                                                    <div class="flex items-center">
-                                                        <img class="h-8 w-8 rounded-full" src="{{ $review->student->profile_picture ?? 'https://ui-avatars.com/api/?name=' . urlencode($review->student->name) }}" alt="{{ $review->student->name }}">
-                                                        <span class="ml-2 font-medium">{{ $review->student->name }}</span>
-                                                    </div>
-                                                    <div class="flex items-center">
-                                                        @for($i = 1; $i <= 5; $i++)
-                                                            <svg class="h-4 w-4 {{ $i <= $review->rating ? 'text-yellow-400' : 'text-gray-300' }}" fill="currentColor" viewBox="0 0 20 20">
-                                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                                                            </svg>
-                                                        @endfor
+                                            <div class="border rounded-lg p-4 bg-gray-50">
+                                                <div class="flex items-center mb-2">
+                                                    <img class="h-10 w-10 rounded-full" src="{{ $review->student->profile_picture ?? 'https://ui-avatars.com/api/?name=' . urlencode($review->student->name) }}" alt="{{ $review->student->name }}">
+                                                    <div class="ml-3">
+                                                        <span class="font-medium text-gray-900">{{ $review->student->name }}</span>
+                                                        <p class="text-sm text-gray-500">{{ $review->created_at->diffForHumans() }}</p>
                                                     </div>
                                                 </div>
-                                                <p class="mt-2 text-gray-600">{{ $review->comment }}</p>
-                                                <p class="mt-2 text-sm text-gray-500">{{ $review->created_at->diffForHumans() }}</p>
+                                                <p class="text-gray-700">{{ $review->comment }}</p>
                                             </div>
                                         @endforeach
                                     </div>
@@ -77,37 +63,33 @@
                             <!-- Real-time Feedback Section -->
                             <div class="mb-6">
                                 <h4 class="text-lg font-semibold text-gray-900 mb-2">Provide Feedback</h4>
-                                <form action="{{ route('feedback.store') }}" method="POST" class="space-y-4">
+                                
+                                @if(session('success'))
+                                    <div class="mb-4 p-4 bg-green-100 border border-green-400 text-green-700 rounded">
+                                        {{ session('success') }}
+                                    </div>
+                                @endif
+
+                                @if($errors->any())
+                                    <div class="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+                                        <ul>
+                                            @foreach($errors->all() as $error)
+                                                <li>{{ $error }}</li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                @endif
+
+                                <form action="{{ route('feedback.store') }}" method="POST" class="space-y-4" id="feedback-form">
                                     @csrf
                                     <input type="hidden" name="tutor_id" value="{{ $tutor->id }}">
                                     
                                     <div>
-                                        <label for="rating" class="block text-sm font-medium text-gray-700">Rating</label>
-                                        <div class="flex items-center mt-1">
-                                            @for($i = 1; $i <= 5; $i++)
-                                                <button type="button" class="rating-star" data-rating="{{ $i }}">
-                                                    <svg class="h-6 w-6 text-gray-300 hover:text-yellow-400 cursor-pointer" fill="currentColor" viewBox="0 0 20 20">
-                                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                                                    </svg>
-                                                </button>
-                                            @endfor
-                                            <input type="hidden" name="rating" id="rating" required>
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <label for="feedback" class="block text-sm font-medium text-gray-700">Your Feedback</label>
-                                        <textarea name="feedback" id="feedback" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required placeholder="Share your experience with this tutor..."></textarea>
-                                    </div>
-
-                                    <div>
-                                        <label for="session_id" class="block text-sm font-medium text-gray-700">Session (Optional)</label>
-                                        <select name="session_id" id="session_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                                            <option value="">Select a session</option>
-                                            @foreach($completedSessions as $session)
-                                                <option value="{{ $session->id }}">{{ $session->start_time->format('M d, Y') }} at {{ $session->start_time->format('h:i A') }}</option>
-                                            @endforeach
-                                        </select>
+                                        <label for="feedback" class="block text-sm font-medium text-gray-700">Your Feedback *</label>
+                                        <textarea name="feedback" id="feedback" rows="5" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required placeholder="Share your experience with this tutor..."></textarea>
+                                        @error('feedback')
+                                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                        @enderror
                                     </div>
 
                                     <button type="submit" class="inline-flex justify-center items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 focus:bg-indigo-700 active:bg-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
@@ -165,5 +147,14 @@
 </x-app-layout>
 
 @push('scripts')
-    <script src="{{ asset('js/feedback.js') }}"></script>
+    @if(session('success'))
+        <script>
+            setTimeout(function() {
+                const reviewsSection = document.querySelector('h4');
+                if (reviewsSection) {
+                    reviewsSection.scrollIntoView({ behavior: 'smooth' });
+                }
+            }, 100);
+        </script>
+    @endif
 @endpush 

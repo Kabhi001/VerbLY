@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'TuteX') }}</title>
+    <title>{{ config('app.name', 'VerbLY') }}</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -22,7 +22,7 @@
                 <div class="flex justify-between h-16">
                     <div class="flex">
                         <div class="flex-shrink-0 flex items-center">
-                            <a href="/" class="text-2xl font-bold text-indigo-600">TuteX</a>
+                            <a href="/" class="text-2xl font-bold text-indigo-600">VerbLY</a>
                         </div>
                     </div>
                     <div class="flex items-center">
@@ -149,7 +149,7 @@
                     </div>
                 </nav>
                 <p class="mt-8 text-center text-base text-gray-400">
-                    &copy; {{ date('Y') }} TuteX. All rights reserved.
+                    &copy; {{ date('Y') }} VerbLY. All rights reserved.
                 </p>
             </div>
         </footer>

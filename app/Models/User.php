@@ -23,6 +23,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'status',
         'phone',
         'bio',
         'profile_picture',
@@ -94,8 +95,38 @@ class User extends Authenticatable
         return $this->role === 'student';
     }
 
+    public function isAdmin()
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isApproved()
+    {
+        return $this->status === 'approved';
+    }
+
+    public function isPending()
+    {
+        return $this->status === 'pending';
+    }
+
+    public function isRejected()
+    {
+        return $this->status === 'rejected';
+    }
+
     public function bookings()
     {
         return $this->hasMany(Booking::class, 'student_id');
+    }
+
+    public function feedbackAsStudent()
+    {
+        return $this->hasMany(Feedback::class, 'student_id');
+    }
+
+    public function feedbackAsTutor()
+    {
+        return $this->hasMany(Feedback::class, 'tutor_id');
     }
 }

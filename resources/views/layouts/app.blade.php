@@ -38,8 +38,13 @@
                                 </x-nav-link>
                             @endif
                             @if(auth()->user()->isTutor())
-                                <x-nav-link :href="route('bookings.index')" :active="request()->routeIs('bookings.*')">
+                                <x-nav-link :href="route('bookings.index')" :active="request()->routeIs('bookings.*')" class="relative">
                                     {{ __('My Bookings') }}
+                                    @if($pendingBookingsCount > 0)
+                                        <span class="absolute -top-1 -right-1 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
+                                            {{ $pendingBookingsCount }}
+                                        </span>
+                                    @endif
                                 </x-nav-link>
                             @endif
                         </div>
@@ -102,8 +107,13 @@
                         </x-responsive-nav-link>
                     @endif
                     @if(auth()->user()->isTutor())
-                        <x-responsive-nav-link :href="route('bookings.index')" :active="request()->routeIs('bookings.*')">
+                        <x-responsive-nav-link :href="route('bookings.index')" :active="request()->routeIs('bookings.*')" class="relative">
                             {{ __('My Bookings') }}
+                            @if($pendingBookingsCount > 0)
+                                <span class="ml-2 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-red-600 rounded-full">
+                                    {{ $pendingBookingsCount }}
+                                </span>
+                            @endif
                         </x-responsive-nav-link>
                     @endif
                 </div>

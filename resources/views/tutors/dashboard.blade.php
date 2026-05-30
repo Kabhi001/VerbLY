@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>Tutor Dashboard - {{ config('app.name', 'TuteX') }}</title>
+    <title>Tutor Dashboard - {{ config('app.name', 'VerbLY') }}</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -22,12 +22,20 @@
                 <div class="flex justify-between h-16">
                     <div class="flex">
                         <div class="flex-shrink-0 flex items-center">
-                            <a href="/" class="text-2xl font-bold text-blue-600">TuteX</a>
+                            <a href="/" class="text-2xl font-bold text-blue-600">VerbLY</a>
                         </div>
                         <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
                             <a href="/" class="nav-link">Home</a>
                             <!-- <a href="{{ route('tutors.index') }}" class="nav-link">Find Tutors</a> -->
                             <a href="{{ route('courses.index') }}" class="nav-link">Courses</a>
+                            <a href="{{ route('bookings.index') }}" class="nav-link relative">
+                                My Bookings
+                                @if(isset($pendingBookings) && $pendingBookings->count() > 0)
+                                    <span class="absolute -top-1 -right-1 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-red-600 rounded-full">
+                                        {{ $pendingBookings->count() }}
+                                    </span>
+                                @endif
+                            </a>
                             <a href="{{ route('contact') }}" class="nav-link">Contact</a>
                         </div>
                     </div>
@@ -127,6 +135,100 @@
                             </p>
                         </div>
                     </div>
+
+                    <!-- Pending Bookings Section -->
+                    @if($pendingBookings->count() > 0)
+                    <div class="mt-8 bg-yellow-50 border-2 border-yellow-200 rounded-lg p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-xl font-semibold text-gray-900">
+                                Pending Booking Requests
+                                <span class="ml-2 px-3 py-1 bg-yellow-500 text-white rounded-full text-sm">
+                                    {{ $pendingBookings->count() }}
+                                </span>
+                            </h2>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            @foreach($pendingBookings as $booking)
+                            <div class="bg-white p-4 rounded-lg shadow-sm border border-yellow-200">
+                                <div class="flex items-start justify-between">
+                                    <div class="flex-1">
+                                        <div class="flex items-center mb-2">
+                                            <img class="h-10 w-10 rounded-full" 
+                                                 src="{{ $booking->student->profile_picture ?? 'https://ui-avatars.com/api/?name=' . urlencode($booking->student->name) }}" 
+                                                 alt="{{ $booking->student->name }}">
+                                            <div class="ml-3">
+                                                <p class="text-sm font-semibold text-gray-900">{{ $booking->student->name }}</p>
+                                                <p class="text-xs text-gray-500">{{ $booking->student->email }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="mt-3 grid grid-cols-2 gap-3 text-sm">
+                                            <div>
+                                                <span class="text-gray-500">Date:</span>
+                                                <span class="font-medium text-gray-900">{{ $booking->start_time->format('M j, Y') }}</span>
+                                            </div>
+                                            <div>
+                                                <span class="text-gray-500">Time:</span>
+                                                <span class="font-medium text-gray-900">{{ $booking->start_time->format('g:i A') }} - {{ $booking->end_time->format('g:i A') }}</span>
+                                            </div>
+                                            <div>
+                                                <span class="text-gray-500">Duration:</span>
+                                                <span class="font-medium text-gray-900">{{ $booking->start_time->diffInHours($booking->end_time) }} hour(s)</span>
+                                            </div>
+                                            <div>
+                                                <span class="text-gray-500">Amount:</span>
+                                                <span class="font-medium text-gray-900">${{ number_format($booking->amount, 2) }}</span>
+                                            </div>
+                                        </div>
+                                        @if($booking->notes)
+                                        <div class="mt-3">
+                                            <span class="text-gray-500 text-sm">Notes:</span>
+                                            <p class="text-sm text-gray-700 mt-1">{{ $booking->notes }}</p>
+                                        </div>
+                                        @endif
+                                    </div>
+                                    <div class="ml-4 flex flex-col space-y-2">
+                                        <a href="{{ route('bookings.show', $booking) }}" 
+                                           class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150 text-center">
+                                            View & Approve
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
+
+                    <!-- Upcoming Approved Bookings -->
+                    @if($upcomingBookings->count() > 0)
+                    <div class="mt-8 bg-green-50 border border-green-200 rounded-lg p-6">
+                        <h2 class="text-xl font-semibold text-gray-900 mb-4">Upcoming Approved Sessions</h2>
+                        <div class="space-y-3">
+                            @foreach($upcomingBookings as $booking)
+                            <div class="bg-white p-4 rounded-lg shadow-sm border border-green-200">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <img class="h-8 w-8 rounded-full" 
+                                             src="{{ $booking->student->profile_picture ?? 'https://ui-avatars.com/api/?name=' . urlencode($booking->student->name) }}" 
+                                             alt="{{ $booking->student->name }}">
+                                        <div class="ml-3">
+                                            <p class="text-sm font-medium text-gray-900">{{ $booking->student->name }}</p>
+                                            <p class="text-xs text-gray-500">
+                                                {{ $booking->start_time->format('M j, Y') }} at {{ $booking->start_time->format('g:i A') }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <a href="{{ route('bookings.show', $booking) }}" 
+                                       class="text-sm text-indigo-600 hover:text-indigo-900">
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
 
                     <!-- Edit Profile Section -->
                     <div class="mt-8 bg-white shadow-md rounded-lg p-8">
@@ -239,7 +341,7 @@
                     </div>
                 </nav>
                 <p class="mt-8 text-center text-base text-gray-400">
-                    &copy; {{ date('Y') }} TuteX. All rights reserved.
+                    &copy; {{ date('Y') }} VerbLY. All rights reserved.
                 </p>
             </div>
         </footer>

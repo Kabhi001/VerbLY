@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\User;
+use App\Mail\BookingRequestNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Carbon\Carbon;
 
 class BookingController extends Controller
@@ -71,8 +73,16 @@ class BookingController extends Controller
             'amount' => $tutor->hourly_rate * $request->duration,
         ]);
 
+        // Send email notification to tutor
+        try {
+            Mail::to($tutor->email)->send(new BookingRequestNotification($booking));
+        } catch (\Exception $e) {
+            // Log the error but don't fail the booking
+            \Log::error('Failed to send booking notification email: ' . $e->getMessage());
+        }
+
         return redirect()->route('bookings.show', $booking)
-            ->with('success', 'Booking request sent successfully. Waiting for tutor confirmation.');
+            ->with('success', 'Booking request sent successfully. The tutor will be notified via email.');
     }
 
     public function show(Booking $booking)
@@ -86,9 +96,9 @@ class BookingController extends Controller
     {
         $this->authorize('confirm', $booking);
 
-        $booking->update(['status' => 'confirmed']);
+        $booking->update(['status' => 'approved']);
 
-        return back()->with('success', 'Booking confirmed successfully.');
+        return back()->with('success', 'Booking approved successfully.');
     }
 
     public function cancel(Booking $booking)

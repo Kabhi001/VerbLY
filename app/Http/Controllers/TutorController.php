@@ -14,6 +14,7 @@ class TutorController extends Controller
     public function index(Request $request)
     {
         $tutors = User::where('role', 'tutor')
+            ->where('status', 'approved') // Only show approved tutors
             ->with(['bookingsAsTutor' => function($query) {
                 $query->where('start_time', '>', now())
                     ->where('status', '!=', 'cancelled');
@@ -47,15 +48,8 @@ class TutorController extends Controller
             'count' => $recentReviews->count(),
             'reviews' => $recentReviews->toArray()
         ]);
-            
-        // Get completed sessions for the current user with this tutor
-        $completedSessions = Booking::where('tutor_id', $tutor->id)
-            ->where('student_id', auth()->id())
-            ->where('status', 'completed')
-            ->latest()
-            ->get();
 
-        return view('tutors.show', compact('tutor', 'averageRating', 'totalReviews', 'recentReviews', 'completedSessions'));
+        return view('tutors.show', compact('tutor', 'averageRating', 'totalReviews', 'recentReviews'));
     }
 
     /**
@@ -81,15 +75,20 @@ class TutorController extends Controller
             \Log::info('Tutor Registration Request Data:', $request->all());
 
             $request->validate([
-                'first_name' => 'required|string|max:255',
-                'last_name' => 'required|string|max:255',
+                'first_name' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z\s]+$/'],
+                'last_name' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z\s]+$/'],
                 'email' => 'required|string|email|max:255|unique:users',
-                'phone' => 'required|string|max:20',
+                'phone' => ['required', 'string', 'regex:/^[0-9]{10}$/'],
                 'password' => 'required|string|min:8|confirmed',
                 'education' => 'required|string',
                 'experience' => 'required|string',
                 'subjects' => 'required|array',
-                'subjects.*' => 'string'
+                'subjects.*' => 'string',
+                'hourly_rate' => 'required|numeric|min:1|max:1000'
+            ], [
+                'first_name.regex' => 'The first name must only contain letters and spaces.',
+                'last_name.regex' => 'The last name must only contain letters and spaces.',
+                'phone.regex' => 'The phone number must be exactly 10 digits.',
             ]);
 
             // Check if user already exists with this email
@@ -106,6 +105,7 @@ class TutorController extends Controller
                     'education' => $request->education,
                     'experience' => $request->experience,
                     'bio' => $request->education . "\n\n" . $request->experience,
+                    'hourly_rate' => $request->hourly_rate,
                     'status' => 'pending'
                 ]);
                 $tutor = $existingUser;
@@ -121,6 +121,7 @@ class TutorController extends Controller
                     'education' => $request->education,
                     'experience' => $request->experience,
                     'bio' => $request->education . "\n\n" . $request->experience,
+                    'hourly_rate' => $request->hourly_rate,
                     'status' => 'pending'
                 ]);
             }
@@ -168,7 +169,23 @@ class TutorController extends Controller
         // Get the tutor's data
         $tutor = User::findOrFail($tutor->id);
 
-        return view('tutors.dashboard', compact('tutor'));
+        // Get pending bookings for the tutor
+        $pendingBookings = Booking::where('tutor_id', $tutor->id)
+            ->where('status', 'pending')
+            ->with('student')
+            ->orderBy('start_time', 'asc')
+            ->get();
+
+        // Get upcoming approved bookings
+        $upcomingBookings = Booking::where('tutor_id', $tutor->id)
+            ->where('status', 'approved')
+            ->where('start_time', '>', now())
+            ->with('student')
+            ->orderBy('start_time', 'asc')
+            ->take(5)
+            ->get();
+
+        return view('tutors.dashboard', compact('tutor', 'pendingBookings', 'upcomingBookings'));
     }
 
     public function update(Request $request, User $tutor)
@@ -179,12 +196,15 @@ class TutorController extends Controller
         }
 
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z\s]+$/'],
             'email' => 'required|string|email|max:255|unique:users,email,' . $tutor->id,
-            'phone' => 'required|string|max:20',
+            'phone' => ['required', 'string', 'regex:/^[0-9]{10}$/'],
             'education' => 'required|string',
             'experience' => 'required|string',
             'subjects' => 'required|string',
+        ], [
+            'name.regex' => 'The name must only contain letters and spaces.',
+            'phone.regex' => 'The phone number must be exactly 10 digits.',
         ]);
 
         // Convert subjects string to array

@@ -1,61 +1,276 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🎓 VerbLY - Online Tutoring Platform
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+VerbLY is a comprehensive online tutoring platform built with Laravel that connects students with qualified tutors for personalized learning sessions.
 
-## About Laravel
+## ✨ Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### For Students
+- 🔍 Browse and search qualified tutors by subject
+- 📅 Book tutoring sessions with preferred tutors
+- 💬 Real-time chat with tutors
+- ⭐ Rate and review tutors after sessions
+- 📊 Track booking history and upcoming sessions
+- 💳 Secure payment processing
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### For Tutors
+- 📧 Instant email notifications for new bookings
+- 🔔 Real-time notification badges for pending requests
+- 📊 Organized dashboard with pending and upcoming sessions
+- ✅ Easy booking approval system
+- 💬 Chat with students
+- 📈 View ratings and reviews
+- 💰 Track earnings and session history
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### For Administrators
+- 👥 Manage users (students and tutors)
+- ✅ Approve tutor applications
+- 📊 View platform statistics
+- 🔍 Monitor bookings and sessions
+- 📝 Handle feedback and support
 
-## Learning Laravel
+## 🚀 Quick Start
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Prerequisites
+- PHP 8.1 or higher
+- Composer
+- SQLite (or MySQL/PostgreSQL)
+- Node.js & NPM (for frontend assets)
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### Installation
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd VerbLY
+   ```
 
-## Laravel Sponsors
+2. **Install dependencies**
+   ```bash
+   composer install
+   npm install
+   ```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+3. **Environment setup**
+   ```bash
+   copy .env.example .env
+   php artisan key:generate
+   ```
 
-### Premium Partners
+4. **Database setup**
+   ```bash
+   php artisan migrate
+   php artisan db:seed
+   ```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development/)**
-- **[Active Logic](https://activelogic.com)**
+5. **Clear caches**
+   ```bash
+   php artisan config:clear
+   php artisan view:clear
+   ```
 
-## Contributing
+6. **Start the development server**
+   ```bash
+   php artisan serve
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+   Visit: `http://localhost:8000`
 
-## Code of Conduct
+### Windows Users - Easy Setup
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Use the provided batch files for quick setup:
 
-## Security Vulnerabilities
+1. **First time setup:** Double-click `setup.bat`
+2. **Start server:** Double-click `start-server.bat`
+3. **View logs:** Double-click `view-logs.bat`
+4. **Clear caches:** Double-click `clear-caches.bat`
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## 📧 Email Configuration
 
-## License
+### Development (Default)
+Emails are logged to `storage/logs/laravel.log`
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```env
+MAIL_MAILER=log
+```
+
+### Production Setup
+
+#### Using Gmail
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=your-email@gmail.com
+MAIL_PASSWORD=your-app-password
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=your-email@gmail.com
+MAIL_FROM_NAME="VerbLY"
+```
+
+#### Using SendGrid
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.sendgrid.net
+MAIL_PORT=587
+MAIL_USERNAME=apikey
+MAIL_PASSWORD=your-sendgrid-api-key
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=noreply@verbly.com
+MAIL_FROM_NAME="VerbLY"
+```
+
+## 🎯 Booking System
+
+### How It Works
+
+1. **Student books a tutor**
+   - Student selects tutor and fills booking form
+   - Booking created with "Pending" status
+   - Email notification sent to tutor automatically
+   - Notification badge appears on tutor's navigation
+
+2. **Tutor receives notification**
+   - Email with booking details
+   - Red badge on "My Bookings" navigation
+   - Pending booking appears in dashboard
+
+3. **Tutor approves booking**
+   - Reviews booking details
+   - Clicks "Approve Booking"
+   - Status changes to "Approved"
+   - Badge count decreases
+   - Booking moves to upcoming sessions
+
+### Booking Statuses
+
+| Status | Color | Description |
+|--------|-------|-------------|
+| Pending | 🟡 Yellow | Waiting for tutor approval |
+| Approved | 🟢 Green | Tutor approved the session |
+| Cancelled | 🔴 Red | Cancelled by student or tutor |
+
+## 🧪 Testing
+
+### Quick Test
+1. Login as student → Book a tutor
+2. Check logs: `notepad storage\logs\laravel.log`
+3. Login as tutor → See badge 🔴 1
+4. Check dashboard → See pending booking
+5. Click "Approve" → Badge decreases
+
+### Test Accounts
+After seeding, you'll have test accounts for:
+- Students
+- Tutors
+- Administrators
+
+## 🛠️ Tech Stack
+
+- **Backend:** Laravel 11.x
+- **Database:** SQLite (default) / MySQL / PostgreSQL
+- **Frontend:** Blade Templates, Tailwind CSS
+- **Real-time:** Laravel Echo, Pusher
+- **Authentication:** Laravel Sanctum
+- **Email:** Laravel Mail
+
+## 📁 Project Structure
+
+```
+VerbLY/
+├── app/
+│   ├── Console/Commands/     # Custom artisan commands
+│   ├── Events/               # Event classes
+│   ├── Http/Controllers/     # Application controllers
+│   ├── Mail/                 # Email notification classes
+│   ├── Models/               # Eloquent models
+│   └── Policies/             # Authorization policies
+├── database/
+│   ├── migrations/           # Database migrations
+│   └── seeders/              # Database seeders
+├── resources/
+│   └── views/                # Blade templates
+├── routes/
+│   └── web.php               # Web routes
+└── storage/
+    └── logs/                 # Application logs
+```
+
+## 🔧 Useful Commands
+
+### Clear Caches
+```bash
+php artisan config:clear
+php artisan view:clear
+php artisan cache:clear
+```
+
+### Update Booking Statuses
+```bash
+php artisan bookings:update-status
+```
+
+### View Routes
+```bash
+php artisan route:list
+```
+
+### Check Application Status
+```bash
+php artisan about
+```
+
+## 🐛 Troubleshooting
+
+### Badge not showing
+```bash
+php artisan config:clear
+php artisan view:clear
+```
+Then refresh browser (Ctrl + F5)
+
+### Email not logged
+- Check `MAIL_MAILER=log` in `.env`
+- Check `storage/logs/laravel.log` exists
+- Verify tutor has valid email address
+
+### 500 Error
+1. Check `storage/logs/laravel.log` for details
+2. Clear all caches
+3. Run `composer dump-autoload`
+4. Restart server
+
+### Database locked
+Close any database browser tools and try again
+
+## 🔐 Security
+
+- All routes are protected with authentication middleware
+- Authorization policies control access to resources
+- CSRF protection enabled on all forms
+- Password hashing using bcrypt
+- SQL injection prevention via Eloquent ORM
+
+## 📝 License
+
+This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+## 📞 Support
+
+For issues or questions:
+1. Check `storage/logs/laravel.log` for errors
+2. Review the documentation
+3. Open an issue on GitHub
+
+## 🎉 Acknowledgments
+
+Built with [Laravel](https://laravel.com) - The PHP Framework for Web Artisans
+
+---
+
+**Version:** 1.0  
+**Last Updated:** May 20, 2026  
+**Status:** ✅ Production Ready

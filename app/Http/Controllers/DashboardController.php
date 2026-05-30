@@ -15,6 +15,12 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
+        // Redirect tutors to their specific dashboard
+        if ($user->isTutor()) {
+            return redirect()->route('tutors.dashboard', ['tutor' => $user->id]);
+        }
+
+        // Student dashboard
         if ($user->isStudent()) {
             $upcomingBookings = Booking::where('student_id', $user->id)
                 ->where('start_time', '>', now())
@@ -28,21 +34,6 @@ class DashboardController extends Controller
                 ->get();
 
             return view('dashboard', compact('upcomingBookings', 'availableTutors'));
-        } elseif ($user->isTutor()) {
-            $todayBookings = Booking::where('tutor_id', $user->id)
-                ->whereDate('start_time', Carbon::today())
-                ->where('status', '!=', 'cancelled')
-                ->orderBy('start_time')
-                ->get();
-
-            $totalBookings = Booking::where('tutor_id', $user->id)
-                ->where('status', 'completed')
-                ->count();
-
-            $averageRating = Review::where('tutor_id', $user->id)
-                ->avg('rating') ?? 0;
-
-            return view('dashboard', compact('todayBookings', 'totalBookings', 'averageRating'));
         }
 
         return view('dashboard');

@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\Admin\AdminController;
 
 Route::get('/', function () {
     return view('landing');
@@ -21,12 +22,19 @@ Route::get('/welcome', function () {
 
 // Authentication Routes
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-Route::get('/tutor/login', [LoginController::class, 'showTutorLoginForm'])->name('tutor.login');
-Route::post('/tutor/login', [LoginController::class, 'tutorLogin'])->name('tutor.login.submit');
 Route::post('/login', [LoginController::class, 'login']);
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
 Route::post('/register', [RegisterController::class, 'register']);
+
+// Redirect old tutor login routes to main login
+Route::get('/tutor/login', function () {
+    return redirect()->route('login');
+})->name('tutor.login');
+
+Route::post('/tutor/login', function () {
+    return redirect()->route('login');
+})->name('tutor.login.submit');
 
 // Password Reset Routes
 Route::get('forgot-password', function () {
@@ -92,4 +100,17 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::get('/chat/{chat}', [ChatController::class, 'show'])->name('chat.show');
     Route::post('/chat', [ChatController::class, 'store'])->name('chat.store');
+});
+
+// Admin Routes
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/tutor-applications', [AdminController::class, 'tutorApplications'])->name('tutor.applications');
+    Route::post('/tutor/{id}/approve', [AdminController::class, 'approveTutor'])->name('tutor.approve');
+    Route::post('/tutor/{id}/reject', [AdminController::class, 'rejectTutor'])->name('tutor.reject');
+    Route::delete('/tutor/{id}/delete', [AdminController::class, 'deleteTutor'])->name('tutor.delete');
+    Route::get('/tutors', [AdminController::class, 'allTutors'])->name('tutors');
+    Route::get('/students', [AdminController::class, 'allStudents'])->name('students');
+    Route::delete('/student/{id}/delete', [AdminController::class, 'deleteStudent'])->name('student.delete');
+    Route::get('/bookings', [AdminController::class, 'allBookings'])->name('bookings');
 });
